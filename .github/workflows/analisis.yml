@@ -13,6 +13,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Las temporadas cerradas se guardan en la caché de Actions (privada): no se vuelven a pedir ni se publican.
+      - uses: actions/cache@v4
+        with:
+          path: data/raw
+          key: crudos-${{ github.run_id }}
+          restore-keys: crudos-
       - name: Construir la imagen
         run: docker build -t arsenal-arteta .
       - name: Correr el pipeline y las pruebas dentro del contenedor
