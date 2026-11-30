@@ -48,7 +48,7 @@ shiny run app.py
 
 ## Fuentes y licencias
 
-- Resultados, tiros y cuotas: [football-data.co.uk](https://www.football-data.co.uk), de Joseph Buchdahl. No tiene licencia abierta: su política de uso lo destina a particulares, para apuestas personales o investigación académica, con descarga manual o automática ligera (a lo sumo dos veces por semana), y no a proyectos comerciales ni de entrenamiento de IA. Este es un proyecto personal sin fines comerciales. Por eso **los CSV no se redistribuyen**: el repositorio publica solo resultados derivados, y `src/descargar.py` baja los originales de la fuente (las temporadas cerradas una sola vez; cada semana, solo la temporada en curso).
+- Resultados, tiros y cuotas: [football-data.co.uk](https://www.football-data.co.uk), de Joseph Buchdahl. No tiene licencia abierta: su política de uso lo destina a particulares, para apuestas personales o investigación académica, con descarga manual o automática ligera (a lo sumo dos veces por semana), y no a proyectos comerciales ni de entrenamiento de IA. Este es un proyecto personal sin fines comerciales, y Joseph Buchdahl confirmó por correo el 30 de noviembre de 2026 que este uso es aceptable. Aun así, **los CSV no se redistribuyen**: el repositorio publica solo resultados derivados, y `src/descargar.py` baja los originales de la fuente (las temporadas cerradas una sola vez; cada semana, solo la temporada en curso).
 - Entrenadores: [Wikipedia, List of Premier League managers](https://en.wikipedia.org/wiki/List_of_Premier_League_managers) (CC BY-SA 4.0).
 - Probabilidad de la temporada en curso: [premier-pronostico](https://nicolasforero.pages.dev/escritos/premier-pronostico/).
 
