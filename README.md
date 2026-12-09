@@ -22,7 +22,7 @@ premier-pronostico ──┘ (entradas/: probabilidad de título de la temporada
 
 ## Análisis
 
-1. **Validación de datos:** 12.804 partidos; los 33 campeones con temporada completa y sus puntos coinciden con la historia.
+1. **Validación de datos:** todos los partidos desde 1993-94 (12.844 con la corrida del 8 de diciembre de 2026; la cuenta crece con cada jornada y queda en `resultados/validacion.json`); los 33 campeones con temporada completa y sus puntos coinciden con la historia.
 2. **Comparación de modelos:** en 2013-2026 (fuera de la calibración), las cuotas predicen mejor que el Elo propio, y el Elo mejor que una constante.
 3. **El proceso de Arteta:** Elo partido a partido, puntos, goles, tiros y rendimiento sobre el mercado por temporada.
 4. **Comparación por temporada de gestión** con los grandes.
