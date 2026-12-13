@@ -18,7 +18,7 @@ premier-pronostico ──┘ (entradas/: probabilidad de título de la temporada
 
 - **Docker:** el `Dockerfile` fija el entorno; GitHub Actions construye la imagen y corre el pipeline y las pruebas dentro del contenedor cada martes (`.github/workflows/analisis.yml`).
 - **SQL:** todas las métricas por entrenador, temporada y etapa salen de consultas DuckDB en `sql/`.
-- **Pruebas** (`tests/`): el parser de Wikipedia, la asignación de entrenadores por fecha, la lectura de CSV con filas irregulares, las probabilidades de las cuotas, la conservación del Elo, que los campeones calculados coincidan con la historia y que el mercado prediga mejor que el Elo.
+- **Pruebas** (`tests/`): el parser de Wikipedia, la asignación de entrenadores por fecha, la lectura de CSV con filas irregulares, las probabilidades de las cuotas, la conservación del Elo, que los campeones calculados coincidan con la historia y que el mercado prediga mejor que el Elo, y que la descarga sea ligera (sin red: con la caché llena, solo la temporada en curso en la corrida semanal y nada en un push).
 
 ## Análisis
 
@@ -48,7 +48,7 @@ shiny run app.py
 
 ## Fuentes y licencias
 
-- Resultados, tiros y cuotas: [football-data.co.uk](https://www.football-data.co.uk), de Joseph Buchdahl. No tiene licencia abierta: su política de uso lo destina a particulares, para apuestas personales o investigación académica, con descarga manual o automática ligera (a lo sumo dos veces por semana), y no a proyectos comerciales ni de entrenamiento de IA. Este es un proyecto personal sin fines comerciales, y Joseph Buchdahl confirmó por correo el 30 de noviembre de 2026 que este uso es aceptable. Aun así, **los CSV no se redistribuyen**: el repositorio publica solo resultados derivados, y `src/descargar.py` baja los originales de la fuente (las temporadas cerradas una sola vez; cada semana, solo la temporada en curso).
+- Resultados, tiros y cuotas: [football-data.co.uk](https://www.football-data.co.uk), de Joseph Buchdahl. No tiene licencia abierta: su política de uso lo destina a particulares, para apuestas personales o investigación académica, con descarga manual o automática ligera (a lo sumo dos veces por semana), y no a proyectos comerciales ni de entrenamiento de IA. Este es un proyecto personal sin fines comerciales, y Joseph Buchdahl confirmó por correo el 30 de noviembre de 2026 que este uso es aceptable. Aun así, **los CSV no se redistribuyen**: el repositorio publica solo resultados derivados, y `src/descargar.py` baja los originales de la fuente (las temporadas cerradas una sola vez; cada semana, solo la temporada en curso; las corridas que dispara un cambio de código usan la caché y no piden nada que ya esté en ella).
 - Entrenadores: [Wikipedia, List of Premier League managers](https://en.wikipedia.org/wiki/List_of_Premier_League_managers) (CC BY-SA 4.0).
 - Probabilidad de la temporada en curso: [premier-pronostico](https://nicolasforero.pages.dev/escritos/premier-pronostico/).
 

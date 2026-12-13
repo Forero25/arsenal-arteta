@@ -1,8 +1,10 @@
 """Descarga los datos crudos a data/raw/ (no se versionan ni se redistribuyen).
 
 Descarga ligera: las temporadas cerradas no cambian, así que solo se bajan si faltan; la temporada en curso
-se baja siempre. Así cada corrida semanal hace una sola petición a football-data.co.uk, dentro de su política
-de uso (particulares, investigación, a lo sumo dos descargas automáticas por semana).
+se baja en la corrida semanal. Así esa corrida hace una sola petición a football-data.co.uk, dentro de su política
+de uso (particulares, investigación, a lo sumo dos descargas automáticas por semana). Las corridas que dispara un
+push (cambios de código o pruebas) usan BAJAR_EN_CURSO=0: no vuelven a pedir la temporada en curso si ya está en
+la caché, para que varios cambios en una semana no se conviertan en varias descargas.
 
 - football-data.co.uk: un CSV por temporada de la Premier League (E0) desde 1993-94, con resultados,
   tiros (desde 2000-01) y cuotas de casas de apuestas.
@@ -33,12 +35,15 @@ def temporadas(hasta=2026):
         yield f"{a % 100:02d}{(a + 1) % 100:02d}", a
 
 
-def main(hasta=2026):
+def main(hasta=2026, en_curso=None):
+    """en_curso: si se vuelve a pedir la temporada en curso aunque ya esté; por omisión, BAJAR_EN_CURSO (1 = sí)."""
+    if en_curso is None:
+        en_curso = os.environ.get("BAJAR_EN_CURSO", "1") != "0"
     os.makedirs(f"{RAW}/football-data", exist_ok=True)
     for cod, a in temporadas(hasta):
         destino = f"{RAW}/football-data/E0_{a}.csv"
-        if a < hasta and os.path.exists(destino) and os.path.getsize(destino) > 0:
-            continue  # temporada cerrada ya descargada
+        if (a < hasta or not en_curso) and os.path.exists(destino) and os.path.getsize(destino) > 0:
+            continue  # ya descargada (cerrada, o en curso cuando no toca refrescarla)
         n = bajar(f"https://www.football-data.co.uk/mmz4281/{cod}/E0.csv", destino)
         print(cod, n)
         time.sleep(2)
