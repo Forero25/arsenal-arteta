@@ -21,8 +21,11 @@ jobs:
           restore-keys: crudos-
       - name: Construir la imagen
         run: docker build -t arsenal-arteta .
+      # Solo la corrida semanal (o una manual) vuelve a pedir la temporada en curso; un push usa la caché.
       - name: Correr el pipeline y las pruebas dentro del contenedor
-        run: docker run --rm -v "$PWD/data:/app/data" -v "$PWD/resultados:/app/resultados" -v "$PWD/publicado:/app/publicado" arsenal-arteta
+        env:
+          BAJAR_EN_CURSO: ${{ github.event_name == 'push' && '0' || '1' }}
+        run: docker run --rm -e BAJAR_EN_CURSO -v "$PWD/data:/app/data" -v "$PWD/resultados:/app/resultados" -v "$PWD/publicado:/app/publicado" arsenal-arteta
       - name: Guardar resultados
         run: |
           git config user.name "github-actions[bot]"
