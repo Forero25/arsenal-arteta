@@ -3,8 +3,19 @@
 ¿Dónde está Mikel Arteta frente a los grandes entrenadores de la Premier League, y qué tendría que pasar para alcanzarlos? Arsenal ganó la liga 2025-26 con él, su primer título en 22 años. Este repositorio compara su proceso con el de Ferguson, Wenger, Mourinho, Guardiola y Klopp, partido a partido, desde 1993-94.
 
 - **App interactiva** (Shiny for Python): `app.py`, publicada en [Posit Connect Cloud](https://01a1f297-a04e-16bc-6933-c0d05dc9ade0.share.connect.posit.cloud/).
-- **Artículo:** [nicolasforero.pages.dev/escritos/arteta](https://nicolasforero.pages.dev/escritos/arteta/)
+- **Artículo:** [en español](https://nicolasforero.pages.dev/escritos/arteta/) y [en inglés](https://nicolasforero.pages.dev/en/writing/arteta/)
 - **Método explicado y glosario:** [METODO.md](METODO.md)
+
+## Resultado
+
+Cifras de `resultados/*.json` (corrida del 14 de diciembre de 2026; cambian cada semana).
+
+- **Los grandes, por regla:** con al menos 300 partidos y 1,9 puntos por partido en la Premier quedan exactamente cinco: Guardiola, Ferguson, Klopp, Mourinho y Wenger.
+- **Elo frente al mercado:** en 5.080 partidos desde 2013-14 el error cuadrático de las cuotas es 0,151, el del Elo propio 0,157 y el de una constante 0,187.
+- **Sobre el mercado:** Arteta saca +0,14 puntos por partido más de lo que implicaban las cuotas (+5,1 por temporada de 38 partidos), segundo entre los grandes después de Ferguson (+0,17) y por delante de Mourinho, Klopp, Wenger y Guardiola. Su intervalo del 95 % (−0,004 a +0,271) apenas toca el cero; el de Ferguson es el único que lo excluye.
+- **El campeón menos dominante:** el Arsenal de 2025-26 terminó la temporada con un Elo de 1.613, puesto 30 de 31 campeones desde 1995-96.
+- **A quién se parece:** sus vecinos más cercanos en siete rasgos de carrera son Conte, Mourinho y Mancini.
+- **Lo que le falta:** con el pronóstico de premier-pronostico para 2026-27 (probabilidad de título de 56 %, datos hasta el 5 de diciembre de 2026), la probabilidad de llegar a tres títulos, los de Wenger y Mourinho, es de 18 % en tres temporadas contando la actual y de 31 % en ocho; la de llegar a seis, los de Guardiola, es de 4 % en ocho temporadas.
 
 ## Arquitectura
 
