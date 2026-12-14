@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths: ["src/**", "sql/**", "tests/**", "entradas/**", "Dockerfile", "requirements-pipeline.txt", ".github/workflows/analisis.yml"]
   schedule:
-    - cron: "23 9 * * 2"   # martes, después de la jornada
+    - cron: "23 13 * * 2"   # martes, después de la jornada y del pronóstico semanal de premier-pronostico (10:23 UTC)
 permissions:
   contents: write
 jobs:
@@ -19,6 +19,26 @@ jobs:
           path: data/raw
           key: crudos-${{ github.run_id }}
           restore-keys: crudos-
+      # La probabilidad de título de la temporada en curso viene del otro proyecto; se trae la última versión publicada
+      # en vez de depender de una copia manual (la del 7-nov quedó vieja cinco semanas).
+      - name: Traer el pronóstico vigente de premier-pronostico
+        run: |
+          base=https://raw.githubusercontent.com/Forero25/premier-pronostico/main/publicado
+          curl -fsSL "$base/pronostico.json" -o /tmp/pronostico.json
+          curl -fsSL "$base/metadata.json" -o /tmp/metadata.json
+          python3 - <<'PY'
+          import json, shutil
+          pr, md = json.load(open("/tmp/pronostico.json")), json.load(open("/tmp/metadata.json"))
+          viejo = json.load(open("entradas/premier_pronostico_metadata.json"))
+          a = [x for x in pr if x["equipo"].startswith("Arsenal")]
+          assert len(pr) == 20 and len(a) == 1 and 0 <= a[0]["p_campeon"] <= 1, "pronóstico con formato inesperado"
+          if md["temporada"] == viejo["temporada"] and md["datos_hasta"] >= viejo["datos_hasta"]:
+              shutil.copy("/tmp/pronostico.json", "entradas/premier_pronostico.json")
+              shutil.copy("/tmp/metadata.json", "entradas/premier_pronostico_metadata.json")
+              print("pronóstico con datos hasta", md["datos_hasta"], "· Arsenal p_campeon", a[0]["p_campeon"])
+          else:
+              print("se deja el pronóstico guardado:", viejo["datos_hasta"], "frente a", md["temporada"], md["datos_hasta"])
+          PY
       - name: Construir la imagen
         run: docker build -t arsenal-arteta .
       # Solo la corrida semanal (o una manual) vuelve a pedir la temporada en curso; un push usa la caché.
@@ -30,5 +50,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add resultados publicado
+          git add resultados publicado entradas
           git diff --cached --quiet || (git commit -m "Resultados actualizados" && git push)
