@@ -27,7 +27,7 @@ Wikipedia ───────────┼─> src/descargar.py ─> src/bas
 premier-pronostico ──┘ (entradas/: probabilidad de título de la temporada en curso)
 ```
 
-- **Docker:** el `Dockerfile` fija el entorno; GitHub Actions construye la imagen y corre el pipeline y las pruebas dentro del contenedor cada martes (`.github/workflows/analisis.yml`).
+- **Docker:** el `Dockerfile` fija el entorno; GitHub Actions construye la imagen y corre el pipeline y las pruebas dentro del contenedor cada martes, con una corrida de respaldo el miércoles que solo sigue si el pronóstico de premier-pronostico llegó después (`.github/workflows/analisis.yml`).
 - **SQL:** todas las métricas por entrenador, temporada y etapa salen de consultas DuckDB en `sql/`.
 - **Pruebas** (`tests/`): el parser de Wikipedia, la asignación de entrenadores por fecha, la lectura de CSV con filas irregulares, las probabilidades de las cuotas, la conservación del Elo, que los campeones calculados coincidan con la historia y que el mercado prediga mejor que el Elo, y que la descarga sea ligera (sin red: con la caché llena, solo la temporada en curso en la corrida semanal y nada en un push).
 
