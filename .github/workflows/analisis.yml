@@ -6,6 +6,9 @@ on:
     paths: ["src/**", "sql/**", "tests/**", "entradas/**", "Dockerfile", "requirements-pipeline.txt", ".github/workflows/analisis.yml"]
   schedule:
     - cron: "23 13 * * 2"   # martes, después de la jornada y del pronóstico semanal de premier-pronostico (10:23 UTC)
+    # Respaldo: GitHub retrasa las corridas programadas varias horas y el orden no está garantizado (el 8-dic esta
+    # corrió a las 21:27 UTC y el pronóstico a las 21:58). El miércoles se vuelve a correr solo si el pronóstico cambió.
+    - cron: "23 13 * * 3"
 permissions:
   contents: write
 jobs:
@@ -22,17 +25,20 @@ jobs:
       # La probabilidad de título de la temporada en curso viene del otro proyecto; se trae la última versión publicada
       # en vez de depender de una copia manual (la del 7-nov quedó vieja cinco semanas).
       - name: Traer el pronóstico vigente de premier-pronostico
+        id: pronostico
         run: |
           base=https://raw.githubusercontent.com/Forero25/premier-pronostico/main/publicado
           curl -fsSL "$base/pronostico.json" -o /tmp/pronostico.json
           curl -fsSL "$base/metadata.json" -o /tmp/metadata.json
           python3 - <<'PY'
-          import json, shutil
+          import json, os, shutil
           pr, md = json.load(open("/tmp/pronostico.json")), json.load(open("/tmp/metadata.json"))
           viejo = json.load(open("entradas/premier_pronostico_metadata.json"))
           a = [x for x in pr if x["equipo"].startswith("Arsenal")]
           assert len(pr) == 20 and len(a) == 1 and 0 <= a[0]["p_campeon"] <= 1, "pronóstico con formato inesperado"
           if md["temporada"] == viejo["temporada"] and md["datos_hasta"] >= viejo["datos_hasta"]:
+              with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
+                  fh.write(f"nuevo={int(md['datos_hasta'] > viejo['datos_hasta'])}\n")
               shutil.copy("/tmp/pronostico.json", "entradas/premier_pronostico.json")
               shutil.copy("/tmp/metadata.json", "entradas/premier_pronostico_metadata.json")
               print("pronóstico con datos hasta", md["datos_hasta"], "· Arsenal p_campeon", a[0]["p_campeon"])
@@ -40,13 +46,16 @@ jobs:
               print("se deja el pronóstico guardado:", viejo["datos_hasta"], "frente a", md["temporada"], md["datos_hasta"])
           PY
       - name: Construir la imagen
+        if: github.event.schedule != '23 13 * * 3' || steps.pronostico.outputs.nuevo == '1'
         run: docker build -t arsenal-arteta .
       # Solo la corrida semanal (o una manual) vuelve a pedir la temporada en curso; un push usa la caché.
       - name: Correr el pipeline y las pruebas dentro del contenedor
+        if: github.event.schedule != '23 13 * * 3' || steps.pronostico.outputs.nuevo == '1'
         env:
           BAJAR_EN_CURSO: ${{ github.event_name == 'push' && '0' || '1' }}
         run: docker run --rm -e BAJAR_EN_CURSO -v "$PWD/data:/app/data" -v "$PWD/resultados:/app/resultados" -v "$PWD/publicado:/app/publicado" arsenal-arteta
       - name: Guardar resultados
+        if: github.event.schedule != '23 13 * * 3' || steps.pronostico.outputs.nuevo == '1'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
