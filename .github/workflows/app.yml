@@ -1,6 +1,6 @@
 name: App
 # Abre la app de Shiny con los resultados publicados, recorre cada pestaña en un navegador sin pantalla y falla si
-# alguna salida muestra un error. La app se despliega desde main y lee resultados/ y publicado/, que reescribe el
+# alguna salida muestra un error o una gráfica no se dibuja. La app se despliega desde main y lee resultados/ y publicado/, que reescribe el
 # flujo «Análisis»; su push lo hace el token de Actions y no dispara otros flujos, por eso también corre al terminar.
 on:
   push:
