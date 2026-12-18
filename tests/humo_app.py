@@ -25,6 +25,11 @@ PYTHON_APP = os.environ.get("PYTHON_APP", sys.executable)
 ESPERAR_INACTIVA = "() => !document.documentElement.classList.contains('shiny-busy')"
 # Salidas con error de verdad; las de validación (req/validate) son mensajes previstos para el usuario.
 ERRORES = ".shiny-output-error:not(.shiny-output-error-validation)"
+# Las gráficas de shinywidgets se dibujan en el navegador después de que el servidor queda inactivo: se espera a que
+# cada contenedor de la pestaña tenga su gráfica o un error. Uno que siga vacío al final también es una falla.
+GRAFICAS = ".tab-content > .tab-pane.active .shiny-ipywidget-output"
+TODAS_DIBUJADAS = f"""() => [...document.querySelectorAll('{GRAFICAS}')]
+    .every(e => e.querySelector('.js-plotly-plot') || e.classList.contains('shiny-output-error'))"""
 
 
 def esperar_servidor(proceso, segundos=90):
@@ -40,7 +45,7 @@ def esperar_servidor(proceso, segundos=90):
 
 
 def recorrer(pagina):
-    """Abre cada pestaña de la barra y devuelve [(pestaña, errores, gráficas)]."""
+    """Abre cada pestaña de la barra y devuelve [(pestaña, errores, gráficas dibujadas, gráficas esperadas)]."""
     pagina.goto(URL)
     pagina.wait_for_selector(".navbar .nav-link")
     pagina.wait_for_function(ESPERAR_INACTIVA, timeout=120_000)
@@ -51,10 +56,15 @@ def recorrer(pagina):
         enlace.click()
         pagina.wait_for_timeout(1500)  # deja que el servidor reciba el cambio de pestaña y empiece a calcular
         pagina.wait_for_function(ESPERAR_INACTIVA, timeout=120_000)
+        try:
+            pagina.wait_for_function(TODAS_DIBUJADAS, timeout=60_000)
+        except Exception:  # noqa: BLE001 - se reporta abajo como gráficas sin dibujar
+            pass
         panel = pagina.locator(".tab-content > .tab-pane.active")
         errores = [e.inner_text()[:200] for e in panel.locator(ERRORES).all()]
-        graficas = panel.locator(".js-plotly-plot").count()
-        resultado.append((nombre, errores, graficas))
+        esperadas = panel.locator(".shiny-ipywidget-output").count()
+        dibujadas = panel.locator(".shiny-ipywidget-output .js-plotly-plot").count()
+        resultado.append((nombre, errores, dibujadas, esperadas))
     return resultado
 
 
@@ -77,9 +87,11 @@ def main():
         registro.close()
     log = (RAIZ / "app_humo.log").read_text()
     fallas = []
-    for nombre, errores, graficas in pestañas:
-        print(f"{nombre}: {graficas} gráficas, {len(errores)} errores")
+    for nombre, errores, dibujadas, esperadas in pestañas:
+        print(f"{nombre}: {dibujadas} de {esperadas} gráficas, {len(errores)} errores")
         fallas += [f"{nombre}: {e}" for e in errores]
+        if dibujadas + len(errores) < esperadas:
+            fallas.append(f"{nombre}: {esperadas - dibujadas} gráficas sin dibujar")
     if not pestañas:
         fallas.append("no se encontró ninguna pestaña")
     if "Traceback" in log:
