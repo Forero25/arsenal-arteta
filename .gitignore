@@ -1,3 +1,4 @@
 __pycache__/
 data/
 *.duckdb
+app_humo.log
