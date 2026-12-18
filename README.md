@@ -55,7 +55,10 @@ premier-pronostico ──┘ (entradas/: probabilidad de título de la temporada
 docker build -t arsenal-arteta .
 docker run --rm -v "$PWD/data:/app/data" -v "$PWD/resultados:/app/resultados" -v "$PWD/publicado:/app/publicado" arsenal-arteta
 shiny run app.py
+python tests/humo_app.py   # abre la app en un navegador sin pantalla y falla si alguna pestaña muestra un error
 ```
+
+El flujo «App» repite esa prueba de humo cada vez que cambian la app o los resultados que lee.
 
 ## Fuentes y licencias
 
