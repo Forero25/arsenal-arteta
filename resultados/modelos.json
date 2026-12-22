@@ -1,9 +1,9 @@
 {
  "periodo": "2013-14 a la fecha (fuera de la calibración del Elo)",
- "n": 5090,
+ "n": 5100,
  "error_cuadratico": {
-  "constante": 0.186853144,
-  "elo": 0.157060537,
-  "mercado": 0.151167453
+  "constante": 0.186811649,
+  "elo": 0.157012257,
+  "mercado": 0.151136096
  }
 }
