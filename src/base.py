@@ -30,7 +30,8 @@ def construir(ruta=BASE):
     for v in ("p_df", "e_df", "elo_df"):
         con.unregister(v)
     for f in sorted(os.listdir(SQL)):
-        con.execute(open(os.path.join(SQL, f)).read())
+        with open(os.path.join(SQL, f)) as sql:
+            con.execute(sql.read())
     return con
 
 
