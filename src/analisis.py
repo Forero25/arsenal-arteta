@@ -33,7 +33,14 @@ def _redondear(o, d=9):
 def guardar(nombre, obj):
     obj = _redondear(obj)
     os.makedirs(RES, exist_ok=True)
-    json.dump(obj, open(f"{RES}/{nombre}.json", "w"), ensure_ascii=False, indent=1, default=float, allow_nan=False)
+    destino, parcial = f"{RES}/{nombre}.json", f"{RES}/{nombre}.json.parcial"
+    try:  # un error a mitad del volcado (p. ej. un NaN) no deja un JSON truncado en resultados/
+        with open(parcial, "w") as f:
+            json.dump(obj, f, ensure_ascii=False, indent=1, default=float, allow_nan=False)
+        os.replace(parcial, destino)
+    finally:
+        if os.path.exists(parcial):
+            os.remove(parcial)
 
 
 def grandes(c):
@@ -233,8 +240,10 @@ def calibracion_simulacion(c):
 def pronostico_actual():
     """Probabilidad de título de la temporada en curso: copia de la salida del proyecto premier-pronostico
     (modelo Poisson, 20.000 simulaciones), guardada en entradas/ con la fecha de sus datos."""
-    pr = json.load(open("entradas/premier_pronostico.json"))
-    md = json.load(open("entradas/premier_pronostico_metadata.json"))
+    with open("entradas/premier_pronostico.json") as f:
+        pr = json.load(f)
+    with open("entradas/premier_pronostico_metadata.json") as f:
+        md = json.load(f)
     a = next(x for x in pr if x["equipo"].startswith("Arsenal"))
     return {"p_campeon": a["p_campeon"], "puntos": a["puntos"], "pj": a["pj"], "datos_hasta": md["datos_hasta"],
             "fuente": "proyecto premier-pronostico (Poisson, 20.000 simulaciones)"}

@@ -120,3 +120,28 @@ def test_bajar_identifica_el_proyecto(tmp_path, monkeypatch):
     monkeypatch.setattr(descargar.urllib.request, "urlopen", urlopen)
     assert descargar.bajar("https://example.org/x.csv", str(tmp_path / "x.csv")) == 3
     assert "arsenal-arteta" in vistos[0]
+
+
+def test_una_descarga_que_falla_al_escribir_no_toca_la_copia_de_la_cache(tmp_path, monkeypatch):
+    class Resp:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            return b"Div,Date,HomeTeam\nE0,01/01/2027,Arsenal\n"
+
+    def replace_falla(src, dst):
+        raise OSError("disco lleno")
+
+    monkeypatch.setattr(descargar.urllib.request, "urlopen", lambda req, timeout: Resp())
+    monkeypatch.setattr(descargar.time, "sleep", lambda s: None)
+    monkeypatch.setattr(descargar.os, "replace", replace_falla)
+    destino = tmp_path / "E0_2026.csv"
+    destino.write_bytes(b"copia buena de la semana pasada")
+    with pytest.raises(SystemExit):
+        descargar.bajar("https://www.football-data.co.uk/mmz4281/2627/E0.csv", str(destino), intentos=2)
+    assert destino.read_bytes() == b"copia buena de la semana pasada"
+    assert not (tmp_path / "E0_2026.csv.parcial").exists()

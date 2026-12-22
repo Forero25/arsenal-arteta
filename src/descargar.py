@@ -22,12 +22,25 @@ def bajar(url, destino, intentos=3):
             req = urllib.request.Request(url, headers=UA)
             with urllib.request.urlopen(req, timeout=60) as r:
                 datos = r.read()
-            open(destino, "wb").write(datos)
+            escribir_atomico(destino, datos)
             return len(datos)
         except Exception as e:  # noqa: BLE001
             print("reintento", url, e, file=sys.stderr)
             time.sleep(3 * (i + 1))
     raise SystemExit(f"No se pudo bajar {url}")
+
+
+def escribir_atomico(destino, datos: bytes):
+    """Escribe en un archivo temporal y lo renombra: si algo falla a mitad de camino, el destino queda como estaba
+    (la temporada en curso se vuelve a bajar encima de la copia de la caché, y una copia truncada se tomaría por buena)."""
+    parcial = f"{destino}.parcial"
+    try:
+        with open(parcial, "wb") as f:
+            f.write(datos)
+        os.replace(parcial, destino)
+    finally:
+        if os.path.exists(parcial):
+            os.remove(parcial)
 
 
 def temporadas(hasta=2026):

@@ -40,7 +40,8 @@ def leer_csv(f):
     """Algunas temporadas traen filas con más columnas que el encabezado (cuotas extra al final):
     se conservan las columnas del encabezado y se descarta lo que sobra, sin perder partidos."""
     import csv, io
-    filas = list(csv.reader(io.open(f, encoding="latin1")))
+    with io.open(f, encoding="latin1") as fh:
+        filas = list(csv.reader(fh))
     cab = [c.strip().lstrip("\ufeff").lstrip("ï»¿") for c in filas[0]]
     cuerpo = [r[:len(cab)] + [""] * (len(cab) - len(r)) for r in filas[1:] if any(x.strip() for x in r)]
     return pd.DataFrame(cuerpo, columns=cab).replace("", np.nan)
