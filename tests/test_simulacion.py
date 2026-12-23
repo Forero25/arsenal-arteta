@@ -77,3 +77,19 @@ def test_redondear_deja_json_valido():
 
 def test_multiplicador_de_goles():
     assert multiplicador(np.array([0, 1, -1, 2, -3, 5])).tolist() == [1.0, 1.0, 1.0, 1.5, 1.75, 2.0]
+
+
+def test_guardar_csv_no_cambia_por_ruido_de_punto_flotante(tmp_path):
+    from analisis import guardar_csv
+    base = pd.DataFrame({"entrenador": ["A", "B"], "pj": [38, 12], "elo": [1410.6178325332312, 1389.502887666761],
+                         "cuota": [0.450837184977138, np.nan]})
+    ruido = base.assign(elo=base.elo + 2e-13, cuota=base.cuota * (1 + 1e-15))   # lo que cambia entre corridas
+    a, b = tmp_path / "a.csv", tmp_path / "b.csv"
+    guardar_csv(base, str(a))
+    guardar_csv(ruido, str(b))
+    assert a.read_bytes() == b.read_bytes()
+    leido = pd.read_csv(a)
+    assert leido.elo.tolist() == [1410.617832533, 1389.502887667] and leido.pj.tolist() == [38, 12]
+    assert np.isnan(leido.cuota[1])                       # el vacío sigue vacío
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["a.csv", "b.csv"]   # sin .parcial
+    assert base.elo[0] == 1410.6178325332312              # no modifica el DataFrame que recibe

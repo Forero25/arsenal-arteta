@@ -43,6 +43,22 @@ def guardar(nombre, obj):
             os.remove(parcial)
 
 
+def guardar_csv(df, ruta, d=9):
+    """Como guardar(), para las tablas de publicado/: decimales redondeados (el ruido de DuckDB reescribía miles de
+    líneas en cada corrida sin que cambiara ningún dato) y escritura atómica."""
+    df = df.copy()
+    flotantes = df.select_dtypes("floating").columns
+    df[flotantes] = df[flotantes].round(d)
+    os.makedirs(os.path.dirname(ruta) or ".", exist_ok=True)
+    parcial = ruta + ".parcial"
+    try:
+        df.to_csv(parcial, index=False)
+        os.replace(parcial, ruta)
+    finally:
+        if os.path.exists(parcial):
+            os.remove(parcial)
+
+
 def grandes(c):
     df = c.sql(f"SELECT * FROM carrera WHERE pj >= {GRANDES_MIN_PJ} AND ppp >= {GRANDES_MIN_PPP} ORDER BY ppp DESC").df()
     return df.entrenador.tolist()
@@ -316,9 +332,8 @@ def main():
     guardar("mercado", mercado(c, nombres))
     guardar("clusteres", clusteres(c))
     guardar("simulacion", simulacion(c))
-    os.makedirs("publicado", exist_ok=True)
-    serie.to_csv("publicado/elo_por_partido.csv", index=False)
-    t.to_csv("publicado/temporadas_gestion.csv", index=False)
+    guardar_csv(serie, "publicado/elo_por_partido.csv")
+    guardar_csv(t, "publicado/temporadas_gestion.csv")
     print("grandes:", g)
 
 
