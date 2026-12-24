@@ -75,7 +75,7 @@ RES = os.path.join(os.path.dirname(__file__), "..", "resultados")
 
 @pytest.mark.skipif(not os.path.exists(os.path.join(RES, "validacion.json")), reason="sin resultados")
 def test_campeones_reproducen_la_historia():
-    with open(os.path.join(RES, "validacion.json")) as f:
+    with open(os.path.join(RES, "validacion.json"), encoding="utf-8") as f:
         v = json.load(f)
     c = {x["temporada"]: (x["club"], x["pts"]) for x in v["campeones"]}
     assert c[2003] == ("Arsenal", 90) and c[2017] == ("Manchester City", 100)
@@ -84,6 +84,6 @@ def test_campeones_reproducen_la_historia():
 
 @pytest.mark.skipif(not os.path.exists(os.path.join(RES, "modelos.json")), reason="sin resultados")
 def test_el_mercado_predice_mejor_que_el_elo_y_el_elo_que_nada():
-    with open(os.path.join(RES, "modelos.json")) as f:
+    with open(os.path.join(RES, "modelos.json"), encoding="utf-8") as f:
         e = json.load(f)["error_cuadratico"]
     assert e["mercado"] < e["elo"] < e["constante"]
