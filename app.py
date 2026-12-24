@@ -16,7 +16,7 @@ from shiny import App, reactive, render, ui
 from shinywidgets import output_widget, render_plotly
 
 AQUI = Path(__file__).parent
-R = {f.stem: json.load(open(f)) for f in (AQUI / "resultados").glob("*.json")}
+R = {f.stem: json.loads(f.read_text(encoding="utf-8")) for f in (AQUI / "resultados").glob("*.json")}
 TEMP = pd.read_csv(AQUI / "publicado" / "temporadas_gestion.csv")
 ELO = pd.read_csv(AQUI / "publicado" / "elo_por_partido.csv")
 CARRERA = pd.DataFrame(R["grandes"]["carrera"])

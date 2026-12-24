@@ -36,7 +36,7 @@ def parsear(wikitext, hoy=None):
 
 
 def cargar(ruta="data/raw/wikipedia/List_of_Premier_League_managers.json"):
-    with open(ruta) as f:
+    with open(ruta, encoding="utf-8") as f:
         w = json.load(f)["parse"]["wikitext"]
     return parsear(w)
 
