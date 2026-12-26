@@ -28,8 +28,10 @@ jobs:
         id: pronostico
         run: |
           base=https://raw.githubusercontent.com/Forero25/premier-pronostico/main/publicado
-          curl -fsSL "$base/pronostico.json" -o /tmp/pronostico.json
-          curl -fsSL "$base/metadata.json" -o /tmp/metadata.json
+          # raw.githubusercontent responde 503 de vez en cuando (26-dic): se reintenta antes de dar el paso por fallido.
+          traer() { curl -fsSL --retry 5 --retry-delay 15 --retry-all-errors "$base/$1" -o "/tmp/$1"; }
+          traer pronostico.json
+          traer metadata.json
           python3 - <<'PY'
           import json, os, shutil
           pr, md = json.load(open("/tmp/pronostico.json")), json.load(open("/tmp/metadata.json"))
