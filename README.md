@@ -8,14 +8,16 @@
 
 ## Resultado
 
-Cifras de `resultados/*.json` (corrida del 22 de diciembre de 2026; cambian cada semana).
+<!-- resultado:inicio -->
+Cifras de `resultados/*.json` (partidos hasta el 21 de diciembre de 2026; cambian cada semana).
 
 - **Los grandes, por regla:** con al menos 300 partidos y 1,9 puntos por partido en la Premier quedan exactamente cinco: Guardiola, Ferguson, Klopp, Mourinho y Wenger.
 - **Elo frente al mercado:** en 5.100 partidos desde 2013-14 el error cuadrático de las cuotas es 0,151, el del Elo propio 0,157 y el de una constante 0,187.
-- **Sobre el mercado:** Arteta saca +0,14 puntos por partido más de lo que implicaban las cuotas (+5,3 por temporada de 38 partidos), segundo entre los grandes después de Ferguson (+0,17) y por delante de Mourinho, Klopp, Wenger y Guardiola. Su intervalo del 95 % (+0,006 a +0,281) queda apenas por encima del cero: con el de Ferguson, son los únicos que lo excluyen. El margen es tan pequeño que puede volver a tocar el cero con las jornadas siguientes (el 14 de diciembre iba de −0,004 a +0,271).
+- **Sobre el mercado:** Arteta saca +0,14 puntos por partido más de lo que implicaban las cuotas (+5,3 por temporada de 38 partidos), segundo entre los grandes después de Ferguson (+0,17) y por delante de Mourinho, Klopp, Wenger y Guardiola. Su intervalo del 95 % (+0,006 a +0,281) excluye el cero por poco: puede volver a tocarlo con las jornadas siguientes. Con el de Ferguson, son los únicos entre los grandes que lo excluyen.
 - **El campeón menos dominante:** el Arsenal de 2025-26 terminó la temporada con un Elo de 1.613, puesto 30 de 31 campeones desde 1995-96.
 - **A quién se parece:** sus vecinos más cercanos en siete rasgos de carrera son Conte, Mourinho y Mancini.
 - **Lo que le falta:** con el pronóstico de premier-pronostico para 2026-27 (probabilidad de título de 68 %, datos hasta el 19 de diciembre de 2026), la probabilidad de llegar a tres títulos, los de Wenger y Mourinho, es de 21 % en tres temporadas contando la actual y de 33 % en ocho; la de llegar a seis, los de Guardiola, es de 4 % en ocho temporadas.
+<!-- resultado:fin -->
 
 ## Arquitectura
 
@@ -28,6 +30,7 @@ premier-pronostico ──┘ (entradas/: probabilidad de título de la temporada
 ```
 
 - **Docker:** el `Dockerfile` fija el entorno; GitHub Actions construye la imagen y corre el pipeline y las pruebas dentro del contenedor cada martes, con una corrida de respaldo el miércoles que solo sigue si el pronóstico de premier-pronostico llegó después (`.github/workflows/analisis.yml`).
+- **README:** la sección «Resultado» la escribe `src/readme_resultado.py` con los JSON de cada corrida; el flujo la guarda junto con los resultados (`--revisar` comprueba que estén al día).
 - **SQL:** todas las métricas por entrenador, temporada y etapa salen de consultas DuckDB en `sql/`.
 - **Pruebas** (`tests/`): el parser de Wikipedia, la asignación de entrenadores por fecha, la lectura de CSV con filas irregulares, las probabilidades de las cuotas, la conservación del Elo, que los campeones calculados coincidan con la historia y que el mercado prediga mejor que el Elo, y que la descarga sea ligera (sin red: con la caché llena, solo la temporada en curso en la corrida semanal y nada en un push).
 
