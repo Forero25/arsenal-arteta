@@ -4,3 +4,6 @@ shinywidgets>=0.6,<1
 plotly>=6,<8
 pandas>=2.2,<4
 numpy>=1.26,<3
+# linkify-it-py 3.0 (30-dic-2026) quitó LinkifyIt.pretest, que markdown-it-py usa al renderizar ui.markdown():
+# la app no arranca. Se fija la serie 2 hasta que markdown-it-py se adapte.
+linkify-it-py>=2,<3
